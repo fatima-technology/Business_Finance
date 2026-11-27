@@ -30,6 +30,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1
 .formGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.form .field{display:flex;flex-direction:column;gap:6px}.form label{font-size:12px;color:#9bb0c4}.form textarea{min-height:85px;resize:vertical}.wide{grid-column:1/-1}.formActions{margin-top:15px;display:flex;gap:8px}
 .kpiLine{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1d3146}.kpiLine:last-child{border:0}.pill{padding:4px 8px;border-radius:20px;background:#142b41;color:#9fc0db;font-size:11px}
 .mobileMenu{display:none}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pager span{color:var(--muted);font-size:13px}.pager button[disabled]{opacity:.4;cursor:default}
+.adjCalc{grid-column:1/-1;padding:10px 14px;border:1px dashed #27506f;border-radius:10px;font-size:13px;line-height:1.7}
+.restorePrev{margin-top:12px;padding:12px 14px;border:1px solid #5c4a1a;border-radius:10px;background:#2a2410;color:#ffd98a;font-size:13px;line-height:1.6}
+body.day .restorePrev{background:#fff7e0;border-color:#f0d58a;color:#7a5600}
+@media print{.pager{display:none!important}}
 .toast{position:fixed;right:22px;bottom:22px;background:#12263a;border:1px solid #31516e;color:white;padding:13px 17px;border-radius:10px;box-shadow:var(--shadow);display:none;z-index:99}
 .reportHead{display:none}.printSummary{display:none}
 .note{background:#2a2410;border:1px solid #5c4a1a;color:#ffd98a;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;line-height:1.5}
@@ -455,20 +460,23 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
   <button data-page="reconcile" class="adminOnly">◎ Opening Reconciliation</button>
   <button data-page="investment">↗ Capital / Investment</button>
   <button data-page="income">↙ Sales / Collections</button>
-  <button data-page="purchases">↗ Purchases / Stock</button>
+  <button data-page="purchases">↗ Purchases</button>
+  <button data-page="stock">▦ Stock</button>
   <button data-page="expenses">− Expenses</button>
   <button data-page="withdrawal">↘ Owner Withdrawals</button>
   <button data-page="receivable">◉ Market Receivables</button>
   <button data-page="payable">◉ Payables</button>
   <button data-page="cash">▣ Cash Ledger</button>
+  <button data-page="adjust" class="adminOnly">⇄ Adjustments (Farq)</button>
   <button data-page="reports">▤ Financial Reports</button>
+  <button data-page="backup" class="adminOnly">⛁ Backup / Restore</button>
   <button data-page="settings" class="adminOnly">⚙ Business Settings</button>
  </nav>
 </aside>
 <main class="main">
  <div class="top">
   <div><button class="secondary mobileMenu" onclick="toggleSide()">☰</button><h1 id="pageTitle">Business Dashboard</h1><p id="todayText"></p></div>
-  <div class="actions"><span class="userBadge" id="userBadge"></span><button class="secondary" id="installBtn" hidden onclick="installApp()">Install app</button><button class="secondary adminOnly" onclick="exportData()">Backup</button><button class="secondary adminOnly" onclick="document.getElementById('restoreFile').click()">Restore</button><input id="restoreFile" type="file" accept=".json" hidden onchange="restoreData(event)"><button class="primary" onclick="printPage()">Print / PDF</button><button class="secondary themeBtn noPrint" id="themeBtn" onclick="toggleTheme()">&#9728; Day</button><button class="secondary" onclick="logout()">Logout</button></div>
+  <div class="actions"><span class="userBadge" id="userBadge"></span><button class="secondary" id="installBtn" hidden onclick="installApp()">Install app</button><button class="secondary adminOnly" onclick="exportData()">Backup</button><button class="secondary adminOnly" onclick="go('backup')">Restore</button><button class="primary" onclick="printPage()">Print / PDF</button><button class="secondary themeBtn noPrint" id="themeBtn" onclick="toggleTheme()">&#9728; Day</button><button class="secondary" onclick="logout()">Logout</button></div>
  </div>
 
  <div class="printHead" id="printHead"><h1 id="phBiz"></h1><h2 id="phTitle"></h2><p id="phInfo"></p></div>
@@ -542,7 +550,7 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
 
  
  <section id="purchases" class="page">
-  <div class="panel form"><h2>Purchases / Stock</h2>
+  <div class="panel form"><h2>Add Purchase</h2>
    <div class="formGrid">
     <div class="field"><label>Date</label><input type="date" id="purchaseDate"></div>
     <div class="field"><label>Purchase Amount (Rs.)</label><input type="number" id="purchaseAmount" min="0" step=".01"></div>
@@ -551,7 +559,21 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
    </div>
    <div class="formActions"><button class="primary" onclick="savePurchase()">Save Purchase</button></div>
   </div>
-  <div class="panel form section">
+  <div class="grid section" id="purchaseCards"></div>
+  <div class="panel section" id="purReportPanel">
+   <div class="sectionTitle"><h2>Purchase Report</h2></div>
+   <div class="filters">
+    <div class="field"><label>REPORT</label><select id="purRepType" onchange="PG.purchases=0;renderPurReport()"><option value="month">Month-wise (date wise entries)</option><option value="year">Year-wise (har month ka total)</option><option value="all">Sab entries</option></select></div>
+    <div class="field" id="purRepMonthField"><label>MONTH</label><input type="month" id="purRepMonth" onchange="PG.purchases=0;renderPurReport()"></div>
+    <div class="field" id="purRepYearField"><label>YEAR</label><input type="number" id="purRepYear" min="2000" max="2100" onchange="PG.purchases=0;renderPurReport()"></div>
+    <button class="primary" onclick="printPanel('purReportPanel',purReportTitle())">Print / PDF</button>
+   </div>
+   <div id="purReport"></div>
+  </div>
+ </section>
+
+ <section id="stock" class="page">
+  <div class="panel form">
    <h2>Closing Stock</h2>
    <p style="color:#8ea5bc">Yahan period ke end par actual closing stock ki value <b>cost price</b> par enter karein. Ye Purchase mein add nahi hogi aur Cash ko affect nahi karegi.</p>
    <div class="formGrid">
@@ -561,7 +583,15 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
    </div>
    <div class="formActions"><button class="primary" onclick="saveClosingStock()">Save Closing Stock</button></div>
   </div>
-  <div class="grid section" id="purchaseCards"></div><div class="panel section" id="purchaseTable"></div><div class="panel section" id="closingStockTable"></div>
+  <div class="grid section" id="stockCards"></div>
+  <div class="panel section" id="stockReportPanel">
+   <div class="sectionTitle"><h2>Stock Report</h2></div>
+   <div class="filters">
+    <div class="field"><label>YEAR</label><select id="stockRepYear" onchange="PG.stockRep=0;renderStock()"></select></div>
+    <button class="primary" onclick="printPanel('stockReportPanel','Stock Report')">Print / PDF</button>
+   </div>
+   <div id="stockReport"></div>
+  </div>
  </section>
 
 <section id="expenses" class="page">
@@ -637,6 +667,39 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
   <div class="reportHead"><h1 id="repBusiness">Business Finance Report</h1><p id="repPeriod"></p></div>
   <div class="grid" id="repStats"></div><div class="two section"><div class="panel" id="monthlyReport"></div><div class="panel" id="categoryReport"></div></div>
   <div class="panel section" id="yearlyReport"></div>
+ </section>
+
+ <section id="adjust" class="page">
+  <div class="panel form"><h2>Adjustment (Farq ki Durusti)</h2>
+   <p class="hint">Jab system ka hisaab asal ginti se na mile (cash, stock, market udhaar ya payable), to yahan farq adjust karein. Har adjustment wajah ke sath alag entry ban kar record mein rehti hai, purani entries nahi badalti. Adjustment ka farq Profit / Loss mein "Adjustments (Farq)" ke naam se alag line mein dikhega.</p>
+   <div class="formGrid">
+    <div class="field"><label>Date</label><input type="date" id="adjDate" onchange="adjCalc()"></div>
+    <div class="field"><label>Kis cheez ka farq?</label><select id="adjAccount" onchange="adjCalc()"><option>Cash</option><option>Stock</option><option>Market Receivable</option><option>Payable</option></select></div>
+    <div class="field"><label>Asal Raqam (ginti ke baad, optional)</label><input type="number" id="adjActual" step=".01" oninput="adjCalc()" placeholder="Jitna asal mein hai"></div>
+    <div class="adjCalc" id="adjCalcBox"></div>
+    <div class="field"><label>Farq</label><select id="adjDir"><option>+ Barhana</option><option>− Ghatana</option></select></div>
+    <div class="field"><label>Farq ki Raqam (Rs.)</label><input type="number" id="adjAmount" min="0" step=".01"></div>
+    <div class="field"><label>Wajah</label><select id="adjReason"><option>Ginti ka farq</option><option>Entry ki ghalti</option><option>Entry reh gayi thi</option><option>Nuqsan / Chori</option><option>Damage / Expiry</option><option>Other</option></select></div>
+    <div class="field wide"><label>Tafseel (zaroori)</label><textarea id="adjNote" placeholder="Example: Shaam ki cash ginti mein 500 kam nikle"></textarea></div>
+   </div>
+   <div class="formActions"><button class="primary" onclick="saveAdjustment()">Save Adjustment</button></div>
+  </div>
+  <div class="grid section" id="adjCards"></div>
+  <div class="panel section" id="adjTable"></div>
+ </section>
+
+ <section id="backup" class="page">
+  <div class="panel form"><h2>Backup</h2>
+   <p class="hint">Backup se aap ke saare data (entries, settings, users, logo) ki ek file (.json) phone / computer mein download ho jati hai. Is file ko Google Drive, WhatsApp ya email mein bhi sambhal kar rakhein. Hafte mein kam az kam ek dafa backup lein.</p>
+   <div id="backupInfo"></div>
+   <div class="formActions"><button class="primary" onclick="exportData()">Backup Download Karein</button></div>
+  </div>
+  <div class="panel form section"><h2>Restore</h2>
+   <p class="hint">Restore karne se <b>abhi wala saara data</b> backup file wale data se badal jayega (sab users ke liye, online bhi). Restore se pehle system khud is device par mojooda data ki ek copy rakh leta hai, taake zaroorat ho to wapas aa sake.</p>
+   <div class="formActions"><button class="secondary" onclick="document.getElementById('restoreFile').click()">Backup File Chunein</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restoreData(event)"></div>
+   <div id="restorePreview"></div>
+   <div id="undoRestore"></div>
+  </div>
  </section>
 
  <section id="settings" class="page">
@@ -787,11 +850,11 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
 <script>
 const KEY="business_finance_os_final_v3";
 const $=id=>document.getElementById(id);
-const ARR=["investments","income","expenses","purchases","closingStock","withdrawals","receivables","payables","supplierPayments"];
+const ARR=["investments","income","expenses","purchases","closingStock","withdrawals","receivables","payables","supplierPayments","adjustments"];
 function blankDb(){return{
  settings:{business:"My Business",currency:"Rs.",owner:"",contact:""},
  opening:{date:"",cash:0,bank:0,stock:0,receivable:0,otherAssets:0,payable:0,otherLiabilities:0,note:"",verified:false,cutoff:0},
- investments:[],income:[],expenses:[],purchases:[],closingStock:[],withdrawals:[],receivables:[],payables:[],supplierPayments:[]
+ investments:[],income:[],expenses:[],purchases:[],closingStock:[],withdrawals:[],receivables:[],payables:[],supplierPayments:[],adjustments:[]
 }}
 function normalize(d){
  let b=blankDb();d=(d&&typeof d==="object")?d:{};
@@ -843,6 +906,12 @@ function getPeriod(fid,tid){
 function fmtDate(d){if(!d)return "";let [y,m,dd]=d.split("-");return `${dd}-${m}-${y}`}
 function periodText(from,to){return `${from?fmtDate(from):"Start"} to ${fmtDate(to)}`}
 
+// ---------- Adjustments ----------
+const ADJ_MINUS="− Ghatana";
+function adjSign(x){return x.dir===ADJ_MINUS?-1:1}
+function adjNet(arr,acct){return arr.filter(x=>x.account===acct).reduce((t,x)=>t+adjSign(x)*(Number(x.amount)||0),0)}
+// gain (+) / loss (−) on profit: more cash/stock/receivable = gain, more payable = loss
+function adjGain(arr){return adjNet(arr,"Cash")+adjNet(arr,"Stock")+adjNet(arr,"Market Receivable")-adjNet(arr,"Payable")}
 // ---------- Core calculations ----------
 function openingCapital(){
  let o=db.opening;
@@ -852,10 +921,11 @@ function openingCapital(){
 function cashAsOf(to){
  let o=db.opening,inc=upto(db.income,to);
  return o.cash+sum(upto(db.investments,to))+sum(inc.filter(x=>isColl(x)||isOther(x)||isCashSale(x)))
-  -sum(upto(db.purchases,to).filter(isCashPur))-sum(upto(db.expenses,to))-sum(upto(db.withdrawals,to))-sum(upto(db.supplierPayments,to));
+  -sum(upto(db.purchases,to).filter(isCashPur))-sum(upto(db.expenses,to))-sum(upto(db.withdrawals,to))-sum(upto(db.supplierPayments,to))
+  +adjNet(upto(db.adjustments,to),"Cash");
 }
-function arAsOf(to){let inc=upto(db.income,to);return db.opening.receivable+sum(inc.filter(isCreditSale))+sum(upto(db.receivables,to))-sum(inc.filter(isColl))}
-function apAsOf(to){return db.opening.payable+sum(upto(db.purchases,to).filter(isCreditPur))+sum(upto(db.payables,to))-sum(upto(db.supplierPayments,to))}
+function arAsOf(to){let inc=upto(db.income,to);return db.opening.receivable+sum(inc.filter(isCreditSale))+sum(upto(db.receivables,to))-sum(inc.filter(isColl))+adjNet(upto(db.adjustments,to),"Market Receivable")}
+function apAsOf(to){return db.opening.payable+sum(upto(db.purchases,to).filter(isCreditPur))+sum(upto(db.payables,to))-sum(upto(db.supplierPayments,to))+adjNet(upto(db.adjustments,to),"Payable")}
 function latestStock(test){return db.closingStock.filter(x=>eff(x)&&test(x)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null}
 function startStock(from){
  let f=openDate();
@@ -874,8 +944,9 @@ function profitFor(from,to){
  let sales=sum(sl),other=sum(inc.filter(isOther)),exp=sum(between(db.expenses,from,to)),pur=sum(between(db.purchases,from,to));
  let erp=sl.reduce((t,x)=>t+(Number(x.erpProfit)||0),0),disc=sl.reduce((t,x)=>t+(Number(x.discount)||0),0);
  let missingErp=sl.filter(x=>!hasErp(x)).length;
- let profit=erp-disc+other-exp;
- return{sales,other,exp,pur,erp,disc,billProfit:erp-disc,profit,missingErp,pct:sales?profit/sales*100:0};
+ let adj=adjGain(between(db.adjustments,from,to));
+ let profit=erp-disc+other-exp+adj;
+ return{sales,other,exp,pur,erp,disc,adj,billProfit:erp-disc,profit,missingErp,pct:sales?profit/sales*100:0};
 }
 function profitNote(r){return `Profit ${r.pct.toFixed(2)}% of sales`+(r.missingErp?` | ${r.missingErp} sale bina ERP munafa`:"")}
 function currentInvestment(to){
@@ -884,11 +955,17 @@ function currentInvestment(to){
  return cap+sum(upto(db.investments,to))+p-sum(upto(db.withdrawals,to));
 }
 // Mojooda investment = paisa jo is waqt business mein ghoom raha hai
+// stock adjustments made after a stock count correct that count
+function stockAdjAfter(st,to){
+ return upto(db.adjustments,to).filter(x=>x.account==="Stock"&&(!st||x.date>st.date||(x.date===st.date&&createdAt(x)>createdAt(st))));
+}
 function stockAsOf(to){
  let st=latestStock(x=>x.date<=to);
- if(st)return{amount:Number(st.amount)||0,label:`As on ${fmtDate(st.date)}`};
+ if(st){let a=adjNet(stockAdjAfter(st,to),"Stock");return{amount:(Number(st.amount)||0)+a,label:`As on ${fmtDate(st.date)}`+(a?" + adjustment":"")}}
  let moved=upto(db.purchases,to).length||upto(db.income,to).filter(isSale).length;
- return moved?null:{amount:db.opening.stock,label:"Opening stock"};
+ if(moved)return null;
+ let a=adjNet(stockAdjAfter(null,to),"Stock");
+ return{amount:db.opening.stock+a,label:"Opening stock"+(a?" + adjustment":"")};
 }
 function workingCapital(to){
  let cash=cashAsOf(to),bank=db.opening.bank,st=stockAsOf(to),ar=arAsOf(to),ap=apAsOf(to);
@@ -903,7 +980,7 @@ function go(page){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(page).classList.add("active");
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
  if(innerWidth<=900)closeSide();
- let n={dashboard:"Business Dashboard",reconcile:"Opening Reconciliation",investment:"Capital / Investment",income:"Sales / Collections",purchases:"Purchases / Stock",expenses:"Expense Ledger",withdrawal:"Owner Withdrawals",receivable:"Market Receivables",payable:"Payables",cash:"Cash Ledger",reports:"Financial Reports",settings:"Business Settings"};
+ let n={dashboard:"Business Dashboard",reconcile:"Opening Reconciliation",investment:"Capital / Investment",income:"Sales / Collections",purchases:"Purchases",expenses:"Expense Ledger",withdrawal:"Owner Withdrawals",receivable:"Market Receivables",payable:"Payables",cash:"Cash Ledger",reports:"Financial Reports",settings:"Business Settings",stock:"Stock",adjust:"Adjustments (Farq)",backup:"Backup / Restore"};
  $("pageTitle").textContent=n[page];document.body.dataset.page=page;
 }
 function sideEl(){return document.querySelector(".side")}
@@ -917,9 +994,19 @@ function card(label,value,sub,cls,page){
  let v=typeof value==="string"?esc(value):money(value);
  return `<div class="card ${page?"click":""}" ${page?`onclick="go('${page}')"`:""}><div class="label">${label}</div><div class="value ${cls||""}">${v}</div><div class="sub">${sub||""}</div></div>`;
 }
-function table(rows,cols,type,extra){
+// ---------- Pagination (lambi lists ko pages mein) ----------
+const PAGE_SIZE=20,PG={};let printAll=false;
+function pageRows(rows,key){
+ if(printAll||!key||rows.length<=PAGE_SIZE)return{rows,pager:""};
+ let pages=Math.ceil(rows.length/PAGE_SIZE),p=Math.min(Math.max(0,PG[key]||0),pages-1);PG[key]=p;
+ let pager=`<div class="pager noPrint"><button class="secondary" ${p?"":"disabled"} onclick="setPg('${key}',${p-1})">‹ Pichla</button><span>Page ${p+1} / ${pages} (${rows.length} entries)</span><button class="secondary" ${p<pages-1?"":"disabled"} onclick="setPg('${key}',${p+1})">Agla ›</button></div>`;
+ return{rows:rows.slice(p*PAGE_SIZE,(p+1)*PAGE_SIZE),pager};
+}
+function setPg(key,n){PG[key]=n;renderAll()}
+function table(rows,cols,type,extra,pgKey){
  if(!rows.length)return '<div class="empty">No records found.</div>';
- return `<div style="overflow:auto"><table><thead><tr>${cols.map(c=>`<th class="${c[0]==="amount"?"num":""}">${c[1]}</th>`).join("")}<th class="act">Action</th></tr></thead><tbody>${rows.map(r=>`<tr ${eff(r)?"":'class="oldRow" title="Purana record: hisaab mein shamil nahi"'}>${cols.map(c=>`<td class="${c[0]==="amount"?"num":""}">${c[0]==="amount"?money(r[c[0]]):esc(r[c[0]])}</td>`).join("")}<td class="act">${actBtns(r._t||type,r.id,extra?extra(r):"")}</td></tr>`).join("")}</tbody></table></div>`;
+ let pg=pageRows(rows,pgKey===undefined?type:pgKey);rows=pg.rows;
+ return `<div style="overflow:auto"><table><thead><tr>${cols.map(c=>`<th class="${c[0]==="amount"?"num":""}">${c[1]}</th>`).join("")}<th class="act">Action</th></tr></thead><tbody>${rows.map(r=>`<tr ${eff(r)?"":'class="oldRow" title="Purana record: hisaab mein shamil nahi"'}>${cols.map(c=>`<td class="${c[0]==="amount"?"num":""}">${c[0]==="amount"?money(r[c[0]]):esc(r[c[0]])}</td>`).join("")}<td class="act">${actBtns(r._t||type,r.id,extra?extra(r):"")}</td></tr>`).join("")}</tbody></table></div>`+pg.pager;
 }
 function del(type,id){
  let rec=(db[type]||[]).find(x=>x.id===id);if(!rec)return;
@@ -954,6 +1041,31 @@ function saveIncome(){let a=valid("incAmount");if(a==null)return;let type=$("inc
 function saveCollection(){let a=valid("incAmount");if(a==null)return;add("income",{date:$("incDate").value,amount:a,type:"Cash Collection",mode:"",note:$("incNote").value})}
 function saveExpense(){let a=valid("expAmount");if(a==null)return;add("expenses",{date:$("expDate").value,amount:a,category:$("expCat").value,note:$("expNote").value})}
 function savePurchase(){let a=valid("purchaseAmount");if(a==null)return;add("purchases",{date:$("purchaseDate").value,amount:a,mode:$("purchaseMode").value,note:$("purchaseNote").value})}
+function saveAdjustment(){
+ if(!isAdmin())return;
+ let a=valid("adjAmount");if(a==null)return;
+ let note=$("adjNote").value.trim();if(!note){toast("Adjustment ki tafseel / wajah likhein");return}
+ add("adjustments",{date:$("adjDate").value,account:$("adjAccount").value,dir:$("adjDir").value,amount:a,reason:$("adjReason").value,note});
+ ["adjAmount","adjActual","adjNote"].forEach(id=>$(id).value="");adjCalc();
+}
+function adjSystemValue(acct,d){
+ if(acct==="Cash")return cashAsOf(d);
+ if(acct==="Market Receivable")return arAsOf(d);
+ if(acct==="Payable")return apAsOf(d);
+ let st=stockAsOf(d);return st?st.amount:null;
+}
+function adjCalc(){
+ let box=$("adjCalcBox");if(!box)return;
+ let acct=$("adjAccount").value,d=$("adjDate").value||today,sys=adjSystemValue(acct,d),act=$("adjActual").value;
+ if(sys===null){box.innerHTML=`System mein ${esc(fmtDate(d))} tak ka stock record nahi. Pehle Stock page par closing stock enter karein, ya farq khud likhein.`;return}
+ let h=`System ke hisaab se ${esc(acct)} (${esc(fmtDate(d))}): <b>${money(sys)}</b>`;
+ if(act!==""){
+  let diff=Number(act)-sys;
+  if(Math.abs(diff)<0.005)h+=`<br>Asal: <b>${money(Number(act))}</b> — koi farq nahi.`;
+  else{h+=`<br>Asal: <b>${money(Number(act))}</b> — Farq: <b class="${diff>0?"green":"red"}">${diff>0?"+":"−"} ${money(Math.abs(diff))}</b> (neeche bhar diya gaya)`;$("adjDir").value=diff>0?"+ Barhana":ADJ_MINUS;$("adjAmount").value=Math.abs(diff).toFixed(2)}
+ }else h+=`<br><span class="hint">Asal raqam likhein to farq khud calculate ho jayega.</span>`;
+ box.innerHTML=h;
+}
 function saveClosingStock(){let a=valid("closingStockAmount");if(a==null)return;add("closingStock",{date:$("closingStockDate").value,amount:a,note:$("closingStockNote").value})}
 function saveWithdrawal(){let a=valid("withdrawAmount");if(a==null)return;add("withdrawals",{date:$("withdrawDate").value,amount:a,purpose:$("withdrawPurpose").value,note:$("withdrawNote").value})}
 function saveReceivable(){let a=valid("recAmount");if(a==null)return;add("receivables",{date:$("recDate").value,party:$("recParty").value,amount:a,note:$("recNote").value,status:"Open"})}
@@ -992,7 +1104,7 @@ function renderDashboard(){
  let {from,to}=getPeriod("dashFrom","dashTo");
  let r=profitFor(from,to),c=cashAsOf(to),ar=arAsOf(to),ap=apAsOf(to),cur=currentInvestment(to);
  let inc=between(db.income,from,to),coll=sum(inc.filter(isColl)),cashSales=sum(inc.filter(isCashSale)),other=sum(inc.filter(isOther));
- let invP=sum(between(db.investments,from,to)),wdP=sum(between(db.withdrawals,from,to)),spP=sum(between(db.supplierPayments,from,to)),cashPurP=sum(between(db.purchases,from,to).filter(isCashPur));
+ let adjCashP=adjNet(between(db.adjustments,from,to),"Cash"),invP=sum(between(db.investments,from,to)),wdP=sum(between(db.withdrawals,from,to)),spP=sum(between(db.supplierPayments,from,to)),cashPurP=sum(between(db.purchases,from,to).filter(isCashPur));
  let cashStart=from?cashAsOf(prevDay(from)):db.opening.cash;
  let stNow=stockAsOf(to),stockVal=stNow?stNow.amount:"Not entered",stockSub=stNow?stNow.label:"Closing stock enter karein";
  let wc=workingCapital(to);
@@ -1001,17 +1113,18 @@ function renderDashboard(){
  let notes=[];
  if(!db.opening.verified)notes.push("Opening Reconciliation abhi save nahi hui, is liye Business Investment \"Not Established\" dikhayega.");
  if(r.missingErp)notes.push(`${r.missingErp} sale entries mein ERP Munafa nahi likha, un ka munafa 0 gina gaya hai. Sales / Collections page par Edit kar ke ERP Munafa daal dein.`);
+ if(isAdmin()){let lb=Number(db.settings.lastBackup)||0,days=lb?Math.floor((Date.now()-lb)/864e5):null;if(days===null||days>=7)notes.push(days===null?"Abhi tak koi Backup nahi liya gaya. Backup / Restore page se backup download kar lein.":`Aakhri Backup ${days} din pehle liya tha. Naya backup le lein (Backup / Restore page).`)}
  let pre=preOpeningCount();if(pre)notes.push(`${pre} purani entries (opening se pehle ka record) hisaab mein shamil nahi. Tables mein yeh halki (faded) dikhti hain.`);
  $("dashNote").innerHTML=notes.length?`<div class="note">${notes.map(esc).join("<br>")}</div>`:"";
- $("dashCards").innerHTML=card("Cash In Hand",c,`As on ${fmtDate(to)}`,c<0?"red":"green","cash")+card("Current Business Investment",cur,"Capital + profit + added investment - withdrawals","gold","investment")+card("Total Sales",r.sales,"Selected period","blue","income")+card("Total Discount",r.disc,"Customers ko diya gaya (selected period)","red","income")+card("Aaj Ki Recovery",dayColl,(to===today?"Aaj ":"")+fmtDate(to)+" ko aaya cash","green","income")+card("Stock Purchases",r.pur,"Selected period","gold","purchases")+card("Closing Stock",stockVal,stockSub,"gold","purchases")+card("Market Receivable",ar,"Customers owe","gold","receivable")+card("Payable",ap,"Amount to give","red","payable")+card("Net Profit / Loss",r.profit,profitNote(r),r.profit===null?"gold":(r.profit>=0?"green":"red"),"reports");
+ $("dashCards").innerHTML=card("Cash In Hand",c,`As on ${fmtDate(to)}`,c<0?"red":"green","cash")+card("Current Business Investment",cur,"Capital + profit + added investment - withdrawals","gold","investment")+card("Total Sales",r.sales,"Selected period","blue","income")+card("Total Discount",r.disc,"Customers ko diya gaya (selected period)","red","income")+card("Aaj Ki Recovery",dayColl,(to===today?"Aaj ":"")+fmtDate(to)+" ko aaya cash","green","income")+card("Stock Purchases",r.pur,"Selected period","gold","purchases")+card("Closing Stock",stockVal,stockSub,"gold","stock")+card("Market Receivable",ar,"Customers owe","gold","receivable")+card("Payable",ap,"Amount to give","red","payable")+card("Net Profit / Loss",r.profit,profitNote(r),r.profit===null?"gold":(r.profit>=0?"green":"red"),"reports");
  let pp=r.profit===null?"Not Established":`${money(r.profit)} (${r.pct.toFixed(2)}%)`;
  $("printSummary").innerHTML=`<div class="printSummaryTitle">Current Business Position</div><table class="printSummaryTable"><tbody><tr><td><b>Current Business Investment</b></td><td><b>${money(cur)}</b></td><td>Cash In Hand</td><td>${money(c)}</td></tr><tr><td><b>Mojooda Investment (Circle mein)</b></td><td><b>${money(wc.total)}</b></td><td>Stock (${wc.stock?esc(wc.stock.label):"Not entered"})</td><td>${wc.stock?money(wc.stock.amount):"Not entered"}</td></tr><tr><td>Market Credit (Lena Hai)</td><td>${money(ar)}</td><td>Payable / Udhaar (Dena Hai)</td><td>${money(ap)}</td></tr><tr><td>Closing Stock</td><td>${stNow?money(stNow.amount):"Not entered"}</td><td>Total Expenses</td><td>${money(r.exp)}</td></tr><tr><td>Total Sales</td><td>${money(r.sales)}</td><td>Total Purchase</td><td>${money(r.pur)}</td></tr><tr><td>Cash Recovery</td><td>${money(coll)}</td><td><b>Net Profit / Loss</b></td><td><b>${pp}</b></td></tr></tbody></table>`;
  let diff=(wc.total!==null&&cur!==null)?wc.total-(cur-db.opening.otherAssets+db.opening.otherLiabilities):null;
  $("wcPanel").innerHTML=`<div class="sectionTitle"><h2>Mojooda Investment: Is waqt business mein kitna paisa ghoom raha hai</h2><span class="pill">As on ${fmtDate(to)}</span></div><div class="kpiLine"><span>Cash In Hand</span><b>${money(wc.cash)}</b></div><div class="kpiLine"><span>Bank Balance (opening wala)</span><b>${money(wc.bank)}</b></div><div class="kpiLine"><span>Stock at Cost ${wc.stock?"("+esc(wc.stock.label)+")":""}</span><b>${wc.stock?money(wc.stock.amount):"Not entered"}</b></div><div class="kpiLine"><span>+ Market Credit (Lena Hai)</span><b>${money(wc.ar)}</b></div><div class="kpiLine"><span>− Payable (Dena Hai)</span><b class="red">${money(wc.ap)}</b></div><div class="kpiLine"><span><b>Mojooda Investment (Circle mein)</b></span><b class="${wc.total===null?"gold":(wc.total>=0?"green":"red")}">${money(wc.total)}</b></div>${(diff!==null&&Math.abs(diff)>=1)?`<div class="kpiLine noPrint"><span>Investment record se farq</span><b class="gold">${money(diff)}</b></div><p class="hint noPrint">Ye farq tab aata hai jab Market Receivable / Payables page par aisi raqam daali ho jo Sale ya Purchase nahi thi, ya koi entry miss ho.</p>`:""}`;
- $("cashBreakdown").innerHTML=`<div class="kpiLine"><span>Cash at Period Start</span><b>${money(cashStart)}</b></div><div class="kpiLine"><span>Investments Added</span><b>${money(invP)}</b></div><div class="kpiLine"><span>Collections + Cash Sales + Other Income</span><b>${money(coll+cashSales+other)}</b></div><div class="kpiLine"><span>Cash Purchases + Expenses + Withdrawals + Supplier Payments</span><b>${money(cashPurP+r.exp+wdP+spP)}</b></div><div class="kpiLine"><span>Cash In Hand</span><b>${money(c)}</b></div>`;
- $("profitBreakdown").innerHTML=`<div class="kpiLine"><span>Sales</span><b>${money(r.sales)}</b></div><div class="kpiLine"><span>ERP Munafa</span><b>${money(r.erp)}</b></div><div class="kpiLine"><span>− Discount</span><b>${money(r.disc)}</b></div>${r.other?`<div class="kpiLine"><span>+ Other Income</span><b>${money(r.other)}</b></div>`:""}<div class="kpiLine"><span>− Expenses</span><b>${money(r.exp)}</b></div><div class="kpiLine"><span>Net Profit / Loss</span><b class="${r.profit===null?"gold":(r.profit>=0?"green":"red")}">${money(r.profit)}</b></div>`;
- let rows=[...db.investments.map(x=>({...x,kind:"Investment",_t:"investments"})),...db.income.map(x=>({...x,kind:isSale(x)?(isCashSale(x)?"Cash Sale":"Credit Sale"):x.type,_t:"income"})),...db.purchases.map(x=>({...x,kind:"Purchase",_t:"purchases"})),...db.expenses.map(x=>({...x,kind:x.category,_t:"expenses"})),...db.withdrawals.map(x=>({...x,kind:"Withdrawal",_t:"withdrawals"})),...db.supplierPayments.map(x=>({...x,kind:"Supplier Payment",note:[x.party,x.note].filter(Boolean).join(" - "),_t:"supplierPayments"}))].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,12);
- $("recentTable").innerHTML=table(rows,[["date","Date"],["kind","Type"],["note","Detail"],["amount","Amount"]]);
+ $("cashBreakdown").innerHTML=`<div class="kpiLine"><span>Cash at Period Start</span><b>${money(cashStart)}</b></div><div class="kpiLine"><span>Investments Added</span><b>${money(invP)}</b></div><div class="kpiLine"><span>Collections + Cash Sales + Other Income</span><b>${money(coll+cashSales+other)}</b></div><div class="kpiLine"><span>Cash Purchases + Expenses + Withdrawals + Supplier Payments</span><b>${money(cashPurP+r.exp+wdP+spP)}</b></div>${adjCashP?`<div class="kpiLine"><span>± Cash Adjustments (Farq)</span><b>${money(adjCashP)}</b></div>`:""}<div class="kpiLine"><span>Cash In Hand</span><b>${money(c)}</b></div>`;
+ $("profitBreakdown").innerHTML=`<div class="kpiLine"><span>Sales</span><b>${money(r.sales)}</b></div><div class="kpiLine"><span>ERP Munafa</span><b>${money(r.erp)}</b></div><div class="kpiLine"><span>− Discount</span><b>${money(r.disc)}</b></div>${r.other?`<div class="kpiLine"><span>+ Other Income</span><b>${money(r.other)}</b></div>`:""}<div class="kpiLine"><span>− Expenses</span><b>${money(r.exp)}</b></div>${r.adj?`<div class="kpiLine"><span>± Adjustments (Farq)</span><b class="${r.adj<0?"red":"green"}">${money(r.adj)}</b></div>`:""}<div class="kpiLine"><span>Net Profit / Loss</span><b class="${r.profit===null?"gold":(r.profit>=0?"green":"red")}">${money(r.profit)}</b></div>`;
+ let rows=[...db.investments.map(x=>({...x,kind:"Investment",_t:"investments"})),...db.income.map(x=>({...x,kind:isSale(x)?(isCashSale(x)?"Cash Sale":"Credit Sale"):x.type,_t:"income"})),...db.purchases.map(x=>({...x,kind:"Purchase",_t:"purchases"})),...db.expenses.map(x=>({...x,kind:x.category,_t:"expenses"})),...db.withdrawals.map(x=>({...x,kind:"Withdrawal",_t:"withdrawals"})),...db.supplierPayments.map(x=>({...x,kind:"Supplier Payment",note:[x.party,x.note].filter(Boolean).join(" - "),_t:"supplierPayments"})),...db.adjustments.map(x=>({...x,kind:`Adjustment: ${x.account} ${adjSign(x)>0?"+":"−"}`,note:[x.reason,x.note].filter(Boolean).join(" - "),_t:"adjustments"}))].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,12);
+ $("recentTable").innerHTML=table(rows,[["date","Date"],["kind","Type"],["note","Detail"],["amount","Amount"]],undefined,null,null);
 }
 function renderInvestment(){$("invStats").innerHTML=card("Verified Capital",openingCapital(),"Opening capital","gold")+card("Additional Investment",sum(allEff(db.investments)),"All added capital","gold")+card("Owner Withdrawals",sum(allEff(db.withdrawals)),"Separate from expenses","red");$("invTable").innerHTML=table(db.investments.slice().reverse(),[["date","Date"],["source","Source"],["note","Detail"],["amount","Amount"]],"investments")}
 function renderIncome(){
@@ -1020,10 +1133,49 @@ function renderIncome(){
  $("incTable").innerHTML=table(db.income.slice().reverse().map(x=>({...x,pay:isSale(x)?(isCashSale(x)?"Cash":"Credit"):"-",erpTxt:isSale(x)?(hasErp(x)?money(x.erpProfit):"Nahi likha"):"-",discTxt:isSale(x)&&Number(x.discount)?money(x.discount):"-",saleTxt:money(Number(x.amount)+(Number(x.saleReturn)||0)),retTxt:isSale(x)&&Number(x.saleReturn)?money(x.saleReturn):"-"})),[["date","Date"],["type","Type"],["pay","Payment"],["note","Detail"],["saleTxt","Sale Amount"],["retTxt","Sale Return"],["amount","Net Amount"],["erpTxt","ERP Munafa"],["discTxt","Discount"]],"income");
 }
 function renderPurchases(){
- let p=allEff(db.purchases),latest=latestStock(()=>true);
- $("purchaseCards").innerHTML=card("Total Purchases",sum(p),"Stock purchased","gold")+card("Cash Purchases",sum(p.filter(isCashPur)),"Paid from cash","red")+card("Credit Purchases",sum(p.filter(isCreditPur)),"Payable","red")+card("Closing Stock",latest?Number(latest.amount):"Not entered",latest?`As on ${fmtDate(latest.date)}`:"","gold");
- $("purchaseTable").innerHTML=table(db.purchases.slice().reverse(),[["date","Date"],["mode","Payment"],["note","Detail"],["amount","Amount"]],"purchases");
- $("closingStockTable").innerHTML="<h2>Closing Stock Records</h2>"+table(db.closingStock.slice().reverse(),[["date","Date"],["note","Detail"],["amount","Amount"]],"closingStock");
+ let p=allEff(db.purchases),m=today.slice(0,7),pm=p.filter(x=>x.date.slice(0,7)===m);
+ $("purchaseCards").innerHTML=card("Total Purchases",sum(p),"Shuru se ab tak","gold")+card("Is Month",sum(pm),`${MONTHS[Number(m.slice(5))-1]} ${m.slice(0,4)} (${pm.length} entries)`,"blue")+card("Cash Purchases",sum(p.filter(isCashPur)),"Paid from cash","red")+card("Credit Purchases",sum(p.filter(isCreditPur)),"Payable","red");
+ renderPurReport();
+}
+function purReportTitle(){
+ let t=$("purRepType").value;
+ if(t==="year")return `Purchase Report - Year ${$("purRepYear").value}`;
+ if(t==="all")return "Purchase Report - Sab Entries";
+ let [y,mm]=($("purRepMonth").value||today.slice(0,7)).split("-");return `Purchase Report - ${MONTHS[Number(mm)-1]} ${y}`;
+}
+function renderPurReport(){
+ let t=$("purRepType").value;
+ $("purRepMonthField").style.display=t==="month"?"":"none";$("purRepYearField").style.display=t==="year"?"":"none";
+ let html=`<h3 class="repTitle">${esc(purReportTitle())}</h3>`;
+ if(t==="year"){
+  let y=String($("purRepYear").value||today.slice(0,4)),rows=allEff(db.purchases).filter(x=>x.date.slice(0,4)===y);
+  let tot=f=>sum(rows.filter(f));
+  html+=rows.length?`<div style="overflow:auto"><table><thead><tr><th>Month</th><th class="num">Cash Purchase</th><th class="num">Credit Purchase</th><th class="num">Entries</th><th class="num">Month Total</th></tr></thead><tbody>${MONTHS.map((mn,i)=>{let mm=`${y}-${String(i+1).padStart(2,"0")}`,inM=x=>x.date.slice(0,7)===mm,n=rows.filter(inM).length;return `<tr><td>${mn}</td><td class="num">${n?money(tot(x=>inM(x)&&isCashPur(x))):"-"}</td><td class="num">${n?money(tot(x=>inM(x)&&isCreditPur(x))):"-"}</td><td class="num">${n||"-"}</td><td class="num"><b>${n?money(tot(inM)):"-"}</b></td></tr>`}).join("")}<tr class="totalRow"><td><b>Year Total</b></td><td class="num"><b>${money(tot(isCashPur))}</b></td><td class="num"><b>${money(tot(isCreditPur))}</b></td><td class="num"><b>${rows.length}</b></td><td class="num"><b>${money(sum(rows))}</b></td></tr></tbody></table></div>`:'<div class="empty">Is saal mein koi purchase nahi.</div>';
+ }else{
+  let m=$("purRepMonth").value||today.slice(0,7);
+  let rows=db.purchases.filter(x=>t==="all"||(x.date||"").slice(0,7)===m).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||createdAt(b)-createdAt(a));
+  let eRows=rows.filter(eff);
+  html+=rows.length?`<div class="kpiLine"><span>Total (${eRows.length} entries)</span><b>${money(sum(eRows))}</b></div><div class="kpiLine"><span>Cash Paid</span><b>${money(sum(eRows.filter(isCashPur)))}</b></div><div class="kpiLine"><span>Credit / Payable</span><b>${money(sum(eRows.filter(isCreditPur)))}</b></div>`+table(rows.map(x=>({...x,dateTxt:fmtDate(x.date)})),[["dateTxt","Date"],["mode","Payment"],["note","Detail"],["amount","Amount"]],"purchases"):`<div class="empty">${t==="all"?"Koi purchase nahi.":"Is month mein koi purchase nahi."}</div>`;
+ }
+ $("purReport").innerHTML=html;
+}
+function renderStock(){
+ let latest=latestStock(()=>true),cur=stockAsOf(today),sAdj=allEff(db.adjustments).filter(x=>x.account==="Stock");
+ $("stockCards").innerHTML=card("Mojooda Stock",cur?cur.amount:"Not entered",cur?cur.label:"Closing stock enter karein","gold")+card("Last Stock Count",latest?Number(latest.amount):"Not entered",latest?`As on ${fmtDate(latest.date)}`:"","gold")+card("Stock Adjustments",adjNet(sAdj,"Stock"),`${sAdj.length} entries (Adjustments page)`,"blue","adjust")+card("Stock Records",String(db.closingStock.length),"Closing stock entries","");
+ let sel=$("stockRepYear"),years=[...new Set([...db.closingStock,...sAdj].map(x=>(x.date||"").slice(0,4)).filter(Boolean))].sort().reverse(),cy=sel.value;
+ sel.innerHTML=`<option value="">Sab saal</option>`+years.map(y=>`<option ${y===cy?"selected":""}>${y}</option>`).join("");
+ let inY=x=>!sel.value||(x.date||"").slice(0,4)===sel.value;
+ let rows=[...db.closingStock.filter(inY).map(x=>({...x,_t:"closingStock",kind:"Stock Count",detail:x.note,amtTxt:money(x.amount)})),...sAdj.filter(inY).map(x=>({...x,_t:"adjustments",kind:"Adjustment ("+(adjSign(x)>0?"+":"−")+")",detail:[x.reason,x.note].filter(Boolean).join(" - "),amtTxt:(adjSign(x)>0?"+ ":"− ")+money(x.amount)}))].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||createdAt(b)-createdAt(a));
+ $("stockReport").innerHTML=`<p class="hint">Stock Count = us din ki asal ginti. Adjustment = ginti ke baad ka farq (Adjustments page se). Mojooda stock = aakhri ginti ± us ke baad ke adjustments.</p>`+table(rows.map(x=>({...x,dateTxt:fmtDate(x.date)})),[["dateTxt","Date"],["kind","Type"],["detail","Detail"],["amtTxt","Amount"]],"closingStock","","stockRep");
+}
+function renderAdjust(){
+ let all=allEff(db.adjustments),c=a=>all.filter(x=>x.account===a);
+ const N=a=>{let v=adjNet(all,a);return card(a+" Adjustment",v,`${c(a).length} entries`,v<0?"red":"green")};
+ $("adjCards").innerHTML=N("Cash")+N("Stock")+N("Market Receivable")+N("Payable");
+ let rows=db.adjustments.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||createdAt(b)-createdAt(a)).map(x=>({...x,dateTxt:fmtDate(x.date),dirTxt:adjSign(x)>0?"+ Barhaya":"− Ghataya"}));
+ $("adjTable").innerHTML="<h2>Adjustment Record</h2>"+table(rows,[["dateTxt","Date"],["account","Kis ka"],["dirTxt","Farq"],["reason","Wajah"],["note","Tafseel"],["amount","Amount"]],"adjustments");
+ if($("adjDate")&&!$("adjDate").value)$("adjDate").value=today;
+ adjCalc();
 }
 function renderExpenses(){$("expStats").innerHTML=card("Total Expenses",sum(allEff(db.expenses)),"All expenses","red")+card("Entries",String(db.expenses.length),"Records","");$("expTable").innerHTML=table(db.expenses.slice().reverse(),[["date","Date"],["category","Category"],["note","Detail"],["amount","Amount"]],"expenses")}
 function renderWithdrawals(){$("withdrawCards").innerHTML=card("Owner Withdrawals",sum(allEff(db.withdrawals)),"Not counted as expense","red")+card("Entries",String(db.withdrawals.length),"Records","");$("withdrawTable").innerHTML=table(db.withdrawals.slice().reverse(),[["date","Date"],["purpose","Purpose"],["note","Detail"],["amount","Amount"]],"withdrawals")}
@@ -1036,6 +1188,7 @@ function renderRec(){
  cs.forEach(x=>rows.push({...x,_t:"income",kind:"Credit Sale",detail:x.note,plus:x.amount}));
  dues.forEach(x=>rows.push({...x,_t:"receivables",kind:"Other Due ("+(x.status||"Open")+")",detail:[x.party,x.note].filter(Boolean).join(" - "),plus:x.amount,due:true}));
  co.forEach(x=>rows.push({...x,_t:"income",kind:"Wasooli (Collection)",detail:x.note,minus:x.amount}));
+ allEff(db.adjustments).filter(x=>x.account==="Market Receivable").forEach(x=>rows.push({...x,_t:"adjustments",kind:"Adjustment (Farq)",detail:[x.reason,x.note].filter(Boolean).join(" - "),[adjSign(x)>0?"plus":"minus"]:x.amount}));
  rows.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
  let bal=0;
  let body=rows.map(r=>{bal+=(Number(r.plus)||0)-(Number(r.minus)||0);
@@ -1048,6 +1201,8 @@ function renderPay(){
  $("payStats").innerHTML=card("Total Payable",apAsOf(today),"Opening + credit purchases + payables − payments","red")+card("Credit Purchases",sum(allEff(db.purchases).filter(isCreditPur)),"Purchases on credit","gold")+card("Supplier Payments",sum(allEff(db.supplierPayments)),"Paid so far","green");
  $("payTable").innerHTML="<h2>Other Payables</h2>"+table(db.payables.slice().reverse(),[["date","Date"],["party","Party"],["status","Status"],["amount","Amount"]],"payables",r=>r.status!=="Paid"?`<button class="primary" onclick="markPaid('${r.id}')">Mark Paid</button>`:"");
  $("spTable").innerHTML="<h2>Supplier Payments</h2>"+table(db.supplierPayments.slice().reverse(),[["date","Date"],["party","Party"],["note","Detail"],["amount","Amount"]],"supplierPayments");
+ let pa=db.adjustments.filter(x=>x.account==="Payable");
+ if(pa.length)$("spTable").innerHTML+="<h2 style=\"margin-top:22px\">Payable Adjustments</h2>"+table(pa.slice().reverse().map(x=>({...x,dirTxt:adjSign(x)>0?"+ Barhaya":"− Ghataya"})),[["date","Date"],["dirTxt","Farq"],["reason","Wajah"],["note","Tafseel"],["amount","Amount"]],"adjustments",null,"payAdj");
 }
 function cashMoves(from,to){
  let m=[];
@@ -1057,6 +1212,7 @@ function cashMoves(from,to){
  between(db.expenses,from,to).forEach(x=>m.push({...x,_t:"expenses",kind:"Expense: "+x.category,detail:x.note,out:x.amount}));
  between(db.withdrawals,from,to).forEach(x=>m.push({...x,_t:"withdrawals",kind:"Owner Withdrawal",detail:[x.purpose,x.note].filter(Boolean).join(" - "),out:x.amount}));
  between(db.supplierPayments,from,to).forEach(x=>m.push({...x,_t:"supplierPayments",kind:"Supplier Payment",detail:[x.party,x.note].filter(Boolean).join(" - "),out:x.amount}));
+ between(db.adjustments,from,to).filter(x=>x.account==="Cash").forEach(x=>m.push({...x,_t:"adjustments",kind:"Adjustment (Farq)",detail:[x.reason,x.note].filter(Boolean).join(" - "),[adjSign(x)>0?"inn":"out"]:x.amount}));
  return m.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function renderCash(){
@@ -1072,7 +1228,7 @@ function renderReports(){
  let h=setHeads(from,to);$("repBusiness").textContent=h.b;$("repPeriod").textContent=h.p;
  $("repStats").innerHTML=card("Current Business Investment",cur,"Capital + profit + added investment - withdrawals","gold")+card("Sales",r.sales,"Selected period","blue")+card("ERP Munafa − Discount",r.billProfit,`ERP ${money(r.erp)} − Discount ${money(r.disc)}`,"gold")+card("Expenses",r.exp,"Selected period","red")+card("Profit / Loss",r.profit,profitNote(r),r.profit===null?"gold":(r.profit>=0?"green":"red"))+card("Mojooda Investment (Circle mein)",workingCapital(to).total,"Cash + Bank + Stock + Lena − Dena","green")+card("Cash In Hand",cashAsOf(to),`As on ${fmtDate(to)}`,"green")+card("Receivable",arAsOf(to),"Lena hai","gold")+card("Payable",apAsOf(to),"Dena hai","red");
  const L=(a,b,c)=>`<div class="kpiLine"><span>${a}</span><b class="${c||""}">${b}</b></div>`;
- $("monthlyReport").innerHTML="<h2>Profit &amp; Loss</h2>"+L("Sales",money(r.sales))+L("ERP Munafa",money(r.erp))+L("− Discount",money(r.disc))+(r.other?L("+ Other Income",money(r.other)):"")+L("− Expenses",money(r.exp))+L("Net Profit / Loss",money(r.profit),r.profit===null?"gold":(r.profit>=0?"green":"red"));
+ $("monthlyReport").innerHTML="<h2>Profit &amp; Loss</h2>"+L("Sales",money(r.sales))+L("ERP Munafa",money(r.erp))+L("− Discount",money(r.disc))+(r.other?L("+ Other Income",money(r.other)):"")+L("− Expenses",money(r.exp))+(r.adj?L("± Adjustments (Farq)",money(r.adj),r.adj<0?"red":"green"):"")+L("Net Profit / Loss",money(r.profit),r.profit===null?"gold":(r.profit>=0?"green":"red"));
  let cats={};between(db.expenses,from,to).forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));
  let catHtml=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]).map(k=>L(esc(k),money(cats[k]))).join("")||'<div class="empty">No expenses in this period.</div>';
  $("categoryReport").innerHTML="<h2>Expenses by Category</h2>"+catHtml;
@@ -1090,11 +1246,12 @@ function clearAllData(){if(!isAdmin())return;
  if(!confirm("Pakka? Ye wapas nahi aayega."))return;
  let keep=db.users;db=blankDb();db.users=keep;Promise.resolve(save()).finally(()=>location.reload());
 }
-function renderAll(){renderExpReport();renderDashboard();renderReconcile();renderInvestment();renderIncome();renderPurchases();renderExpenses();renderWithdrawals();renderRec();renderPay();renderCash();renderReports();renderSettings()}
+function renderAll(){renderExpReport();renderDashboard();renderReconcile();renderInvestment();renderIncome();renderPurchases();renderStock();renderAdjust();renderBackup();renderExpenses();renderWithdrawals();renderRec();renderPay();renderCash();renderReports();renderSettings()}
 function doPrint(title){
  toast("PDF ke liye print window mein Destination: \"Save as PDF\" chunein");
  let old=document.title;document.title=title;
- setTimeout(()=>{applyPrintLogo();window.print();document.title=old;document.body.classList.remove("printOnly","printDashAll");document.querySelectorAll(".printTarget").forEach(x=>x.classList.remove("printTarget"))},80);
+ printAll=true;renderAll();
+ setTimeout(()=>{applyPrintLogo();window.print();printAll=false;renderAll();document.title=old;document.body.classList.remove("printOnly","printDashAll");document.querySelectorAll(".printTarget").forEach(x=>x.classList.remove("printTarget"))},80);
 }
 function printPage(){
  let p=document.querySelector(".page.active").id,name=$("pageTitle").textContent;
@@ -1103,6 +1260,11 @@ function printPage(){
  $("phTitle").textContent=name;
  $("phInfo").textContent=(p==="cash"?`Period: ${periodText($("cashFrom").value,$("cashTo").value||today)} | `:"")+`Printed: ${fmtDate(today)}`;
  doPrint(`${db.settings.business||"Business"} - ${name} - ${fmtDate(today)}`);
+}
+function printPanel(id,title){
+ $("phBiz").textContent=db.settings.business||"Business";$("phTitle").textContent=title;$("phInfo").textContent=`Printed: ${fmtDate(today)}`;
+ document.body.classList.add("printOnly");$(id).classList.add("printTarget");
+ doPrint(`${db.settings.business||"Business"} - ${title}`);
 }
 function printDashboard(){go("dashboard");printPage()}
 function printReports(){go("reports");printPage()}
@@ -1151,10 +1313,11 @@ const FIELDS={
  withdrawals:[F_DATE,F_AMT,["purpose","Purpose","text"],F_NOTE],
  receivables:[F_DATE,["party","Customer / Party","text"],F_AMT,F_NOTE],
  payables:[F_DATE,["party","Party","text"],F_AMT,F_NOTE],
- supplierPayments:[F_DATE,["party","Supplier / Party","text"],F_AMT,F_NOTE]
+ supplierPayments:[F_DATE,["party","Supplier / Party","text"],F_AMT,F_NOTE],
+ adjustments:[F_DATE,["account","Kis cheez ka farq","select",["Cash","Stock","Market Receivable","Payable"]],["dir","Farq","select",["+ Barhana","− Ghatana"]],F_AMT,["reason","Wajah","select",["Ginti ka farq","Entry ki ghalti","Entry reh gayi thi","Nuqsan / Chori","Damage / Expiry","Other"]],F_NOTE]
 };
-const EDIT_NAMES={investments:"Investment",income:"Sale / Collection",purchases:"Purchase",closingStock:"Closing Stock",expenses:"Expense",withdrawals:"Withdrawal",receivables:"Receivable",payables:"Payable",supplierPayments:"Supplier Payment"};
-function actBtns(type,id,extra){return `<div class="rowBtns">${extra||""}<button class="secondary" onclick="openEdit('${type}','${id}')">Edit</button><button class="secondary" onclick="del('${type}','${id}')">Delete</button></div>`}
+const EDIT_NAMES={investments:"Investment",income:"Sale / Collection",purchases:"Purchase",closingStock:"Closing Stock",expenses:"Expense",withdrawals:"Withdrawal",receivables:"Receivable",payables:"Payable",supplierPayments:"Supplier Payment",adjustments:"Adjustment"};
+function actBtns(type,id,extra){if(type==="adjustments"&&!isAdmin())return extra||"";return `<div class="rowBtns">${extra||""}<button class="secondary" onclick="openEdit('${type}','${id}')">Edit</button><button class="secondary" onclick="del('${type}','${id}')">Delete</button></div>`}
 let editing=null;
 function openEdit(type,id){
  let rec=(db[type]||[]).find(x=>x.id===id),f=FIELDS[type];if(!rec||!f)return;
@@ -1186,13 +1349,52 @@ function saveEdit(){
  if(type==="supplierPayments"&&rec.payableId){let c=db.payables.find(x=>x.id===rec.payableId);if(c)c.amount=rec.amount}
  save();closeEdit();renderAll();toast("Entry updated");
 }
-function exportData(){if(!isAdmin())return;let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download=`Business_Finance_Backup_${today}.json`;a.click()}
-function restoreData(e){if(!isAdmin())return;
- let f=e.target.files[0];if(!f)return;let r=new FileReader();
- r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||typeof d!=="object"||!(d.settings||d.opening||d.income))throw 0;if(!Array.isArray(d.users)||!d.users.length)d.users=db.users;db=normalize(d);Promise.resolve(save()).finally(()=>location.reload())}catch(err){toast("Invalid backup file")}};
- r.readAsText(f);e.target.value="";
+const UNDO_KEY=KEY+"_before_restore";
+function entryCount(d){return ARR.reduce((n,k)=>n+((d&&Array.isArray(d[k]))?d[k].length:0),0)}
+function exportData(){if(!isAdmin())return;
+ let now=Date.now();db.settings.lastBackup=now;
+ let out={...db,_backup:{app:"Business Finance OS",at:now,entries:entryCount(db)}};
+ let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));
+ let t=new Date(now),hm=String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0");
+ a.download=`Business_Finance_Backup_${today}_${hm}.json`;document.body.appendChild(a);a.click();a.remove();
+ save();renderAll();toast("Backup download ho gaya");
 }
-
+let pendingRestore=null;
+function restoreData(e){if(!isAdmin())return;
+ let f=e.target.files[0];e.target.value="";if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{
+  let d=JSON.parse(r.result);if(!d||typeof d!=="object"||!(d.settings||d.opening||d.income))throw 0;
+  pendingRestore=d;
+  let meta=d._backup||{},n=entryCount(d),cnt=k=>Array.isArray(d[k])?d[k].length:0;
+  $("restorePreview").innerHTML=`<div class="restorePrev"><b>File: ${esc(f.name)}</b><br>Business: <b>${esc((d.settings||{}).business||"-")}</b>${meta.at?`<br>Backup ka waqt: <b>${esc(fmtTime(meta.at))}</b>`:""}<br>Kul entries: <b>${n}</b> (Sales ${cnt("income")}, Purchases ${cnt("purchases")}, Expenses ${cnt("expenses")}, Stock ${cnt("closingStock")}, Adjustments ${cnt("adjustments")})<br>Abhi system mein: <b>${entryCount(db)}</b> entries.<br><br>Restore karne se abhi wala data is file wale data se badal jayega.</div><div class="formActions"><button class="primary" onclick="confirmRestore()">Haan, Restore Karein</button><button class="secondary" onclick="cancelRestore()">Cancel</button></div>`;
+ }catch(err){pendingRestore=null;$("restorePreview").innerHTML="";toast("Ye sahi backup file nahi hai")}};
+ r.readAsText(f);
+}
+function cancelRestore(){pendingRestore=null;$("restorePreview").innerHTML=""}
+function confirmRestore(){
+ if(!isAdmin()||!pendingRestore)return;
+ if(!confirm("Pakka? Abhi wala data backup file se badal jayega."))return;
+ try{localStorage.setItem(UNDO_KEY,JSON.stringify({at:Date.now(),data:db}))}catch(e){}
+ let d=pendingRestore;pendingRestore=null;delete d._backup;
+ if(!Array.isArray(d.users)||!d.users.length)d.users=db.users;
+ db=normalize(d);toast("Restore ho raha hai...");
+ Promise.resolve(save()).finally(()=>location.reload());
+}
+function undoRestore(){
+ if(!isAdmin())return;
+ let u;try{u=JSON.parse(localStorage.getItem(UNDO_KEY)||"null")}catch(e){u=null}
+ if(!u||!u.data){toast("Pichla data nahi mila");return}
+ if(!confirm(`Restore se pehle wala data (${fmtTime(u.at)}) wapas laayein?`))return;
+ db=normalize(u.data);localStorage.removeItem(UNDO_KEY);
+ Promise.resolve(save()).finally(()=>location.reload());
+}
+function renderBackup(){
+ if(!$("backupInfo"))return;
+ let lb=Number(db.settings.lastBackup)||0;
+ $("backupInfo").innerHTML=`<div class="kpiLine"><span>Aakhri Backup</span><b class="${!lb||Date.now()-lb>7*864e5?"gold":"green"}">${lb?esc(fmtTime(lb)):"Abhi tak nahi liya"}</b></div><div class="kpiLine"><span>Kul entries (backup mein jayengi)</span><b>${entryCount(db)}</b></div><div class="kpiLine"><span>Users</span><b>${db.users.length}</b></div>`;
+ let u=null;try{u=JSON.parse(localStorage.getItem(UNDO_KEY)||"null")}catch(e){}
+ $("undoRestore").innerHTML=u&&u.at?`<p class="hint">Is device par restore se pehle wale data ki copy mojood hai (${esc(fmtTime(u.at))}, ${entryCount(u.data)} entries).</p><div class="formActions"><button class="secondary" onclick="undoRestore()">Restore Undo Karein (pichla data wapas)</button></div>`:"";
+}
 // ---------- Report logo ----------
 const LOGO_KEYS=["dashboard","reports","expReport","other"];
 function defLogoPos(){return{on:true,x:86,y:0,w:14}}
@@ -1288,7 +1490,7 @@ window.addEventListener("beforeprint",applyPrintLogo);
 
 // ---------- Users & roles (Admin / Operator) ----------
 const SESSION_KEY="bfos_session";
-const ADMIN_PAGES=["reconcile","settings"];
+const ADMIN_PAGES=["reconcile","settings","adjust","backup"];
 let currentUser=null,editingUserId=null;
 async function hashPw(pw,salt){
  let txt=salt+"|"+pw;
@@ -1511,10 +1713,10 @@ async function cloudStart(){
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
 $("todayText").textContent=new Date().toLocaleDateString("en-PK",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-["invDate","incDate","expDate","recDate","payDate","spDate","purchaseDate","closingStockDate","withdrawDate","reconDate"].forEach(id=>{if($(id))$(id).value=today});
+["invDate","incDate","expDate","recDate","payDate","spDate","purchaseDate","closingStockDate","withdrawDate","reconDate","adjDate"].forEach(id=>{if($(id))$(id).value=today});
 ["dashFrom","cashFrom","repFrom"].forEach(id=>$(id).value=openDate());
 ["dashTo","cashTo","repTo"].forEach(id=>$(id).value=today);
-$("expRepMonth").value=today.slice(0,7);$("expRepYear").value=today.slice(0,4);
+$("expRepMonth").value=today.slice(0,7);$("expRepYear").value=today.slice(0,4);$("purRepMonth").value=today.slice(0,7);$("purRepYear").value=today.slice(0,4);
 document.body.dataset.page="dashboard";
 $("brandName").textContent=db.settings.business||"Business Finance OS";
 renderAll();
