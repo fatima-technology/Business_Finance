@@ -711,7 +711,51 @@ body.day .sideClose{background:#ffffff;border-color:#c7d5e2;color:#13283d}
 #pro button.secondary[onclick^="clearAllData"],#pro button.secondary[onclick^="deleteUser"],#pro button.secondary[onclick^="del("]{color:var(--out);border-color:color-mix(in srgb,var(--out) 40%,transparent)}
 #pro button.secondary[onclick^="clearAllData"]:hover,#pro button.secondary[onclick^="deleteUser"]:hover{background:var(--outSoft);border-color:var(--out)}
 }
-</style>
+@media screen and (min-width:901px){
+#pro .top{flex-wrap:nowrap}
+#pro .top h1{white-space:nowrap}
+#pro .actions{flex-wrap:nowrap;gap:6px}
+#pro .actions button{padding:8px 12px;white-space:nowrap}
+}
+@media screen and (min-width:901px) and (max-width:1380px){#pro .userBadge{display:none}}
+@media screen and (min-width:901px) and (max-width:1100px){#pro .top h1{font-size:20px}#pro .actions button{padding:7px 9px;font-size:13px}}
+@media screen and (min-width:901px) and (max-width:1180px){#pro .top{flex-direction:column;align-items:flex-start;gap:10px}#pro .top h1{font-size:22px}#pro .actions button{padding:8px 12px;font-size:14px}}
+@media screen{
+#pro[data-pack="navy"]{--brand:#1f4fd1;--brandHi:#1a41ad;--brandSoft:color-mix(in srgb,#1f4fd1 11%,#fff);--focus:#1f4fd1;--ruleV:color-mix(in srgb,#1f4fd1 26%,#fff);--rule:color-mix(in srgb,#1f4fd1 12%,#fff);--paper:color-mix(in srgb,#1f4fd1 4%,#f4f6f7);--spine:#0f1b3d;--spine2:color-mix(in srgb,#0f1b3d 85%,#fff);--spineLine:color-mix(in srgb,#0f1b3d 78%,#fff);--spineText:#b9c6e6;--glow:#7aa2ff}
+#pro[data-pack="navy"]:not(.day){--brand:#5b8cff;--brandHi:color-mix(in srgb,#5b8cff 85%,#fff);--brandSoft:color-mix(in srgb,#5b8cff 16%,#0c0f12);--focus:#5b8cff;--onBrand:#0a0d10;--paper:color-mix(in srgb,#0f1b3d 55%,#07090b);--surface:color-mix(in srgb,#0f1b3d 40%,#101316);--surface2:color-mix(in srgb,#0f1b3d 48%,#13171a);--sunk:color-mix(in srgb,#0f1b3d 45%,#0c0f12);--line:color-mix(in srgb,#0f1b3d 35%,#2a3036);--line2:color-mix(in srgb,#0f1b3d 30%,#38404a);--rule:color-mix(in srgb,#0f1b3d 30%,#22282e);--ruleV:color-mix(in srgb,#5b8cff 22%,#1f252b);--spine:color-mix(in srgb,#0f1b3d 70%,#000);--spineLine:color-mix(in srgb,#0f1b3d 70%,#3a4048)}
+#pro[data-pack="maroon"]{--brand:#a3243b;--brandHi:#861d30;--brandSoft:color-mix(in srgb,#a3243b 11%,#fff);--focus:#a3243b;--ruleV:color-mix(in srgb,#a3243b 26%,#fff);--rule:color-mix(in srgb,#a3243b 12%,#fff);--paper:color-mix(in srgb,#a3243b 4%,#f4f6f7);--spine:#3a0d18;--spine2:color-mix(in srgb,#3a0d18 85%,#fff);--spineLine:color-mix(in srgb,#3a0d18 78%,#fff);--spineText:#e3bcc4;--glow:#ff8aa0}
+#pro[data-pack="maroon"]:not(.day){--brand:#e0607a;--brandHi:color-mix(in srgb,#e0607a 85%,#fff);--brandSoft:color-mix(in srgb,#e0607a 16%,#0c0f12);--focus:#e0607a;--onBrand:#0a0d10;--paper:color-mix(in srgb,#3a0d18 55%,#07090b);--surface:color-mix(in srgb,#3a0d18 40%,#101316);--surface2:color-mix(in srgb,#3a0d18 48%,#13171a);--sunk:color-mix(in srgb,#3a0d18 45%,#0c0f12);--line:color-mix(in srgb,#3a0d18 35%,#2a3036);--line2:color-mix(in srgb,#3a0d18 30%,#38404a);--rule:color-mix(in srgb,#3a0d18 30%,#22282e);--ruleV:color-mix(in srgb,#e0607a 22%,#1f252b);--spine:color-mix(in srgb,#3a0d18 70%,#000);--spineLine:color-mix(in srgb,#3a0d18 70%,#3a4048)}
+#pro[data-pack="teal"]{--brand:#0e7c86;--brandHi:#0b6670;--brandSoft:color-mix(in srgb,#0e7c86 11%,#fff);--focus:#0e7c86;--ruleV:color-mix(in srgb,#0e7c86 26%,#fff);--rule:color-mix(in srgb,#0e7c86 12%,#fff);--paper:color-mix(in srgb,#0e7c86 4%,#f4f6f7);--spine:#0a2e33;--spine2:color-mix(in srgb,#0a2e33 85%,#fff);--spineLine:color-mix(in srgb,#0a2e33 78%,#fff);--spineText:#b4d9dc;--glow:#4fd8e4}
+#pro[data-pack="teal"]:not(.day){--brand:#2bb3bf;--brandHi:color-mix(in srgb,#2bb3bf 85%,#fff);--brandSoft:color-mix(in srgb,#2bb3bf 16%,#0c0f12);--focus:#2bb3bf;--onBrand:#0a0d10;--paper:color-mix(in srgb,#0a2e33 55%,#07090b);--surface:color-mix(in srgb,#0a2e33 40%,#101316);--surface2:color-mix(in srgb,#0a2e33 48%,#13171a);--sunk:color-mix(in srgb,#0a2e33 45%,#0c0f12);--line:color-mix(in srgb,#0a2e33 35%,#2a3036);--line2:color-mix(in srgb,#0a2e33 30%,#38404a);--rule:color-mix(in srgb,#0a2e33 30%,#22282e);--ruleV:color-mix(in srgb,#2bb3bf 22%,#1f252b);--spine:color-mix(in srgb,#0a2e33 70%,#000);--spineLine:color-mix(in srgb,#0a2e33 70%,#3a4048)}
+#pro[data-pack="plum"]{--brand:#6d3fc0;--brandHi:#5a33a0;--brandSoft:color-mix(in srgb,#6d3fc0 11%,#fff);--focus:#6d3fc0;--ruleV:color-mix(in srgb,#6d3fc0 26%,#fff);--rule:color-mix(in srgb,#6d3fc0 12%,#fff);--paper:color-mix(in srgb,#6d3fc0 4%,#f4f6f7);--spine:#23133f;--spine2:color-mix(in srgb,#23133f 85%,#fff);--spineLine:color-mix(in srgb,#23133f 78%,#fff);--spineText:#cdbfe8;--glow:#b896ff}
+#pro[data-pack="plum"]:not(.day){--brand:#a07cf0;--brandHi:color-mix(in srgb,#a07cf0 85%,#fff);--brandSoft:color-mix(in srgb,#a07cf0 16%,#0c0f12);--focus:#a07cf0;--onBrand:#0a0d10;--paper:color-mix(in srgb,#23133f 55%,#07090b);--surface:color-mix(in srgb,#23133f 40%,#101316);--surface2:color-mix(in srgb,#23133f 48%,#13171a);--sunk:color-mix(in srgb,#23133f 45%,#0c0f12);--line:color-mix(in srgb,#23133f 35%,#2a3036);--line2:color-mix(in srgb,#23133f 30%,#38404a);--rule:color-mix(in srgb,#23133f 30%,#22282e);--ruleV:color-mix(in srgb,#a07cf0 22%,#1f252b);--spine:color-mix(in srgb,#23133f 70%,#000);--spineLine:color-mix(in srgb,#23133f 70%,#3a4048)}
+#pro[data-pack="gold"]{--brand:#9a6b06;--brandHi:#7f5805;--brandSoft:color-mix(in srgb,#9a6b06 11%,#fff);--focus:#9a6b06;--ruleV:color-mix(in srgb,#9a6b06 26%,#fff);--rule:color-mix(in srgb,#9a6b06 12%,#fff);--paper:color-mix(in srgb,#9a6b06 4%,#f4f6f7);--spine:#2b2210;--spine2:color-mix(in srgb,#2b2210 85%,#fff);--spineLine:color-mix(in srgb,#2b2210 78%,#fff);--spineText:#e3d4b0;--glow:#f2c25a}
+#pro[data-pack="gold"]:not(.day){--brand:#e0aa3a;--brandHi:color-mix(in srgb,#e0aa3a 85%,#fff);--brandSoft:color-mix(in srgb,#e0aa3a 16%,#0c0f12);--focus:#e0aa3a;--onBrand:#0a0d10;--paper:color-mix(in srgb,#2b2210 55%,#07090b);--surface:color-mix(in srgb,#2b2210 40%,#101316);--surface2:color-mix(in srgb,#2b2210 48%,#13171a);--sunk:color-mix(in srgb,#2b2210 45%,#0c0f12);--line:color-mix(in srgb,#2b2210 35%,#2a3036);--line2:color-mix(in srgb,#2b2210 30%,#38404a);--rule:color-mix(in srgb,#2b2210 30%,#22282e);--ruleV:color-mix(in srgb,#e0aa3a 22%,#1f252b);--spine:color-mix(in srgb,#2b2210 70%,#000);--spineLine:color-mix(in srgb,#2b2210 70%,#3a4048)}
+#pro[data-pack="graphite"]{--brand:#374151;--brandHi:#1f2937;--brandSoft:color-mix(in srgb,#374151 11%,#fff);--focus:#374151;--ruleV:color-mix(in srgb,#374151 26%,#fff);--rule:color-mix(in srgb,#374151 12%,#fff);--paper:color-mix(in srgb,#374151 4%,#f4f6f7);--spine:#111827;--spine2:color-mix(in srgb,#111827 85%,#fff);--spineLine:color-mix(in srgb,#111827 78%,#fff);--spineText:#c3c8d0;--glow:#e5e7eb}
+#pro[data-pack="graphite"]:not(.day){--brand:#9ca3af;--brandHi:color-mix(in srgb,#9ca3af 85%,#fff);--brandSoft:color-mix(in srgb,#9ca3af 16%,#0c0f12);--focus:#9ca3af;--onBrand:#0a0d10;--paper:color-mix(in srgb,#111827 55%,#07090b);--surface:color-mix(in srgb,#111827 40%,#101316);--surface2:color-mix(in srgb,#111827 48%,#13171a);--sunk:color-mix(in srgb,#111827 45%,#0c0f12);--line:color-mix(in srgb,#111827 35%,#2a3036);--line2:color-mix(in srgb,#111827 30%,#38404a);--rule:color-mix(in srgb,#111827 30%,#22282e);--ruleV:color-mix(in srgb,#9ca3af 22%,#1f252b);--spine:color-mix(in srgb,#111827 70%,#000);--spineLine:color-mix(in srgb,#111827 70%,#3a4048)}
+#pro[data-pack="sunset"]{--brand:#c2531a;--brandHi:#a24413;--brandSoft:color-mix(in srgb,#c2531a 11%,#fff);--focus:#c2531a;--ruleV:color-mix(in srgb,#c2531a 26%,#fff);--rule:color-mix(in srgb,#c2531a 12%,#fff);--paper:color-mix(in srgb,#c2531a 4%,#f4f6f7);--spine:#3b1a0c;--spine2:color-mix(in srgb,#3b1a0c 85%,#fff);--spineLine:color-mix(in srgb,#3b1a0c 78%,#fff);--spineText:#ecc8b3;--glow:#ffa46b}
+#pro[data-pack="sunset"]:not(.day){--brand:#f0874c;--brandHi:color-mix(in srgb,#f0874c 85%,#fff);--brandSoft:color-mix(in srgb,#f0874c 16%,#0c0f12);--focus:#f0874c;--onBrand:#0a0d10;--paper:color-mix(in srgb,#3b1a0c 55%,#07090b);--surface:color-mix(in srgb,#3b1a0c 40%,#101316);--surface2:color-mix(in srgb,#3b1a0c 48%,#13171a);--sunk:color-mix(in srgb,#3b1a0c 45%,#0c0f12);--line:color-mix(in srgb,#3b1a0c 35%,#2a3036);--line2:color-mix(in srgb,#3b1a0c 30%,#38404a);--rule:color-mix(in srgb,#3b1a0c 30%,#22282e);--ruleV:color-mix(in srgb,#f0874c 22%,#1f252b);--spine:color-mix(in srgb,#3b1a0c 70%,#000);--spineLine:color-mix(in srgb,#3b1a0c 70%,#3a4048)}
+#pro[data-pack="rose"]{--brand:#c0367a;--brandHi:#a12b66;--brandSoft:color-mix(in srgb,#c0367a 11%,#fff);--focus:#c0367a;--ruleV:color-mix(in srgb,#c0367a 26%,#fff);--rule:color-mix(in srgb,#c0367a 12%,#fff);--paper:color-mix(in srgb,#c0367a 4%,#f4f6f7);--spine:#3a1028;--spine2:color-mix(in srgb,#3a1028 85%,#fff);--spineLine:color-mix(in srgb,#3a1028 78%,#fff);--spineText:#ebbdd3;--glow:#ff8cc4}
+#pro[data-pack="rose"]:not(.day){--brand:#ef6fae;--brandHi:color-mix(in srgb,#ef6fae 85%,#fff);--brandSoft:color-mix(in srgb,#ef6fae 16%,#0c0f12);--focus:#ef6fae;--onBrand:#0a0d10;--paper:color-mix(in srgb,#3a1028 55%,#07090b);--surface:color-mix(in srgb,#3a1028 40%,#101316);--surface2:color-mix(in srgb,#3a1028 48%,#13171a);--sunk:color-mix(in srgb,#3a1028 45%,#0c0f12);--line:color-mix(in srgb,#3a1028 35%,#2a3036);--line2:color-mix(in srgb,#3a1028 30%,#38404a);--rule:color-mix(in srgb,#3a1028 30%,#22282e);--ruleV:color-mix(in srgb,#ef6fae 22%,#1f252b);--spine:color-mix(in srgb,#3a1028 70%,#000);--spineLine:color-mix(in srgb,#3a1028 70%,#3a4048)}
+#pro[data-pack="sky"]{--brand:#0b78c9;--brandHi:#0963a6;--brandSoft:color-mix(in srgb,#0b78c9 11%,#fff);--focus:#0b78c9;--ruleV:color-mix(in srgb,#0b78c9 26%,#fff);--rule:color-mix(in srgb,#0b78c9 12%,#fff);--paper:color-mix(in srgb,#0b78c9 4%,#f4f6f7);--spine:#0b2a44;--spine2:color-mix(in srgb,#0b2a44 85%,#fff);--spineLine:color-mix(in srgb,#0b2a44 78%,#fff);--spineText:#b5cfe6;--glow:#6cc0ff}
+#pro[data-pack="sky"]:not(.day){--brand:#4aa8f0;--brandHi:color-mix(in srgb,#4aa8f0 85%,#fff);--brandSoft:color-mix(in srgb,#4aa8f0 16%,#0c0f12);--focus:#4aa8f0;--onBrand:#0a0d10;--paper:color-mix(in srgb,#0b2a44 55%,#07090b);--surface:color-mix(in srgb,#0b2a44 40%,#101316);--surface2:color-mix(in srgb,#0b2a44 48%,#13171a);--sunk:color-mix(in srgb,#0b2a44 45%,#0c0f12);--line:color-mix(in srgb,#0b2a44 35%,#2a3036);--line2:color-mix(in srgb,#0b2a44 30%,#38404a);--rule:color-mix(in srgb,#0b2a44 30%,#22282e);--ruleV:color-mix(in srgb,#4aa8f0 22%,#1f252b);--spine:color-mix(in srgb,#0b2a44 70%,#000);--spineLine:color-mix(in srgb,#0b2a44 70%,#3a4048)}
+#pro nav button::before{background:var(--glow,#3fd6a0)}#pro nav button.active .ni{color:var(--glow,#5be0b0)}#pro .heroLive:before{background:var(--glow,#3fd6a0)}#pro .heroLive{color:var(--glow,#8fe3c0)}
+#pro[data-pack="graphite"].day{--onBrand:#fff}#pro[data-pack="gold"].day .primary,#pro[data-pack="gold"].day button.primary{color:#fff}
+#pro .packGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 6px}
+#pro .packBtn{display:flex;flex-direction:column;gap:0;padding:0;border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;text-align:left;color:var(--ink);min-height:0;transition:border-color .15s,transform .1s}
+#pro .packBtn:hover{border-color:var(--line2)}
+#pro .packBtn.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+#pro .packPrev{display:grid;grid-template-columns:30% 1fr;height:64px}
+#pro .packPrev i{display:block}
+#pro .packPrev span{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;background:#f4f6f7}
+#pro .packPrev b{display:block;height:7px;border-radius:4px;width:70%}
+#pro .packPrev em{display:block;height:5px;border-radius:3px;width:45%;background:#cfd6dc}
+#pro .packName{padding:9px 11px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#pro .packName small{font-size:11.5px;font-weight:600;color:var(--brand)}
+#pro .packModal{width:min(720px,100%)}
+#pro .modeRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media print{.packBtn{display:none}}
+}</style>
 </head>
 <body id="pro">
 <div id="hudBg" aria-hidden="true">
@@ -2028,4 +2072,35 @@ async function installApp(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  alert(ios?'iPhone: Safari mein neeche Share button dabayein, phir "Add to Home Screen".':'Chrome mein upar \u22EE menu kholein, phir "Install app" ya "Add to Home screen".');
 }
+</script>
+<script>
+/* ===== Theme packs (UI only, saved on this device) ===== */
+(function(){
+ const PACKS=[["ledger", "Ledger Green", "#0d7a57", "#0d2a23"], ["navy", "Royal Navy", "#1f4fd1", "#0f1b3d"], ["maroon", "Bahi Khata Maroon", "#a3243b", "#3a0d18"], ["teal", "Teal Ocean", "#0e7c86", "#0a2e33"], ["plum", "Purple Plum", "#6d3fc0", "#23133f"], ["gold", "Sona Gold", "#9a6b06", "#2b2210"], ["graphite", "Graphite", "#374151", "#111827"], ["sunset", "Sunset Orange", "#c2531a", "#3b1a0c"], ["rose", "Rose Pink", "#c0367a", "#3a1028"], ["sky", "Sky Blue", "#0b78c9", "#0b2a44"]];
+ const PK="bfos_pack";
+ function setPack(k,quiet){
+  if(!PACKS.some(p=>p[0]===k))k="ledger";
+  document.body.dataset.pack=k;try{localStorage.setItem(PK,k)}catch(e){}
+  const p=PACKS.find(x=>x[0]===k),m=document.querySelector('meta[name=theme-color]');if(m)m.content=p[3];
+  document.querySelectorAll('.packBtn').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('small').textContent=on?'Laga hua':''});
+  if(!quiet&&window.toast)toast(p[1]+" theme laga diya");
+ }
+ const bg=document.createElement('div');bg.className='modalBg';bg.id='packModal';
+ bg.onclick=e=>{if(e.target===bg)closePacks()};
+ bg.innerHTML='<div class="modal panel packModal" role="dialog" aria-modal="true" aria-labelledby="packTitle"><h2 id="packTitle">Theme chunein</h2><p class="hint">Rang pasand karein. Ye isi device par yaad rahega aur aap ke data par koi asar nahi parega.</p><div class="packGrid">'+
+  PACKS.map(p=>'<button type="button" class="packBtn" data-k="'+p[0]+'" aria-pressed="false"><span class="packPrev"><i style="background:'+p[3]+'"></i><span><b style="background:'+p[2]+'"></b><em></em></span></span><span class="packName">'+p[1]+'<small></small></span></button>').join('')+
+  '</div><div class="formActions modeRow"><button type="button" class="secondary" id="packMode"></button><button type="button" class="primary" onclick="closePacks()">Done</button></div></div>';
+ document.body.appendChild(bg);
+ bg.querySelectorAll('.packBtn').forEach(b=>b.onclick=()=>setPack(b.dataset.k));
+ const mb=bg.querySelector('#packMode');
+ const syncMode=()=>mb.textContent=document.body.classList.contains('day')?'Night mode par jayein':'Day mode par jayein';
+ mb.onclick=()=>{toggleTheme();syncMode()};
+ window.openPacks=()=>{syncMode();bg.style.display='flex';const on=bg.querySelector('.packBtn.on')||bg.querySelector('.packBtn');on&&on.focus()};
+ window.closePacks=()=>{bg.style.display='none'};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&bg.style.display==='flex')closePacks()});
+ const tb=document.getElementById('themeBtn');
+ if(tb){const b=document.createElement('button');b.className='secondary noPrint';b.type='button';b.id='packBtn';b.textContent='Theme';b.onclick=openPacks;tb.parentNode.insertBefore(b,tb)}
+ let saved="ledger";try{saved=localStorage.getItem(PK)||"ledger"}catch(e){}
+ setPack(saved,true);
+})();
 </script>
